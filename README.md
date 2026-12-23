@@ -9,7 +9,7 @@ Two complementary maps were created:
 1. Refugee-Producing Countries in the Levant
 2. Refugee-Hosting Countries in the Levant
 
-Together, these maps illustrate the unequal geography of forced displacement in the Levant. They also show how much that geography depends on who is counted. Most Palestinian refugees in the region are registered by the United Nations Relief and Works Agency for Palestine Refugees in the Near East (UNRWA) and are not included in the refugee figures reported by the United Nations High Commissioner for Refugees (UNHCR). Each map therefore presents two versions: one using UNHCR data alone, and one that also includes refugees registered by UNRWA.
+Together, these maps illustrate the unequal geography of forced displacement in the Levant. They also show how much that geography depends on who is counted. Most Palestinian refugees in the region are registered by the United Nations Relief and Works Agency for Palestine Refugees in the Near East (UNRWA), and therefore, they are counted separately from refugees under the mandate of the United Nations High Commissioner for Refugees (UNHCR). Each map therefore presents two versions: one using UNHCR data alone, and one that also includes refugees registered by UNRWA.
 
 ---
 
