@@ -72,7 +72,7 @@ UNHCR and UNRWA have separate mandates. UNRWA serves Palestine refugees in Jorda
 
 I made this mistake in the first version of this project. The original maps showed fewer than 50,000 refugees from Palestine, and I described Syria as the source of the overwhelming majority of refugees from the region. That was accurate only within UNHCR’s count.
 
-This omission matters. Palestinians have been displaced since 1948, and theirs is one of the longest-lasting refugee crises in the world. When they are absent from regional data, their displacement can appear smaller than it is, and so can the responsibility carried by the countries and communities that host them.
+This omission matters; Palestinians have been displaced since 1948, and theirs is one of the longest-lasting refugee crises in the world. When they are absent from regional data, their displacement can appear smaller than it is, and so can the responsibility carried by the countries and communities that host them.
 
 ---
 
