@@ -3,12 +3,22 @@
 #
 # Author: Parisa Ayoubi, MPH
 #
-# Data source:
-# UNHCR Refugee Data Finder (2025)
-#
 # Purpose:
 # To visualize refugee populations by country of origin
-# across selected Levant countries.
+# across selected Levant countries, with and without
+# Palestine refugees registered by UNRWA.
+#
+# Data source:
+# UNHCR Refugee Data Finder (end of 2025), including
+# UNRWA figures published by UNHCR
+#
+# Notes:
+# UNHCR counts Palestinian refugees only when they fall
+# under its own mandate. Palestine refugees registered by
+# UNRWA are counted separately.
+#
+# Run this script from the main project folder.
+# The data file should be saved in data/.
 # ==================================================
 
 library(sf)
@@ -27,86 +37,92 @@ world <- ne_countries(
 )
 
 # ---------------------------
-# using UNHCR refugee populations
-# by country of origin (2025)
+# step 2: load refugee data
 # ---------------------------
 
-refugee_origin_data <- data.frame(
-  name = c(
-    "Jordan",
-    "Lebanon",
-    "Syria",
-    "Palestine"
-  ),
-  refugees = c(
-    5066,
-    9319,
-    5484575,
-    46503
-  )
+refugee_data <- read.csv(
+  "data/levant_refugees_2025.csv"
 )
 
 # ---------------------------
-# step 2: join data
+# step 3: create both counts
 # ---------------------------
 
-origin_map <- world %>%
-  left_join(
-    refugee_origin_data,
+# the first count uses UNHCR alone
+# the second adds refugees registered by UNRWA
+
+unhcr_only <- refugee_data %>%
+  transmute(
+    name = country,
+    count_type = "UNHCR only",
+    refugees = unhcr_origin
+  )
+
+unhcr_unrwa <- refugee_data %>%
+  transmute(
+    name = country,
+    count_type = "UNHCR and UNRWA",
+    refugees = coalesce(unhcr_origin, 0) + coalesce(unrwa_origin, 0)
+  )
+
+refugee_counts <- bind_rows(
+  unhcr_only,
+  unhcr_unrwa
+) %>%
+  mutate(
+    count_type = factor(
+      count_type,
+      levels = c("UNHCR only", "UNHCR and UNRWA")
+    )
+  )
+
+print(refugee_counts)
+
+# ---------------------------
+# step 4: join data to boundaries
+# ---------------------------
+
+levant_map <- world %>%
+  select(name) %>%
+  inner_join(
+    refugee_counts,
     by = "name"
   )
 
 # ---------------------------
-# step 3: keep Levant countries only
+# step 5: create labels
 # ---------------------------
 
-levant_only <- origin_map %>%
-  filter(
-    name %in% c(
-      "Jordan",
-      "Lebanon",
-      "Syria",
-      "Palestine"
-    )
+format_refugees <- function(x) {
+  case_when(
+    is.na(x) ~ "not reported",
+    x >= 1000000 ~ sprintf("%.1fM", x / 1000000),
+    x >= 10000 ~ sprintf("%.0fK", x / 1000),
+    TRUE ~ sprintf("%.1fK", x / 1000)
   )
-
-# ---------------------------
-# step 4: adjust manual label positions to liking
-# ---------------------------
+}
 
 label_positions <- tibble(
-  name = c(
-    "Jordan",
-    "Lebanon",
-    "Palestine",
-    "Syria"
-  ),
-  
-  lon = c(
-    36.2,
-    34.8,
-    34.3,
-    38.7
-  ),
-  
-  lat = c(
-    31.6,
-    34.1,
-    32.0,
-    35.0
-  ),
-  
-  label = c(
-    "Jordan\n5.1K",
-    "Lebanon\n9.3K",
-    "Palestine\n46.5K",
-    "Syria\n5.5M"
-  )
+  name = c("Jordan", "Lebanon", "Palestine", "Syria"),
+  lon = c(36.6, 34.4, 33.8, 38.7),
+  lat = c(31.2, 34.2, 32.4, 35.0)
 )
 
+map_labels <- refugee_counts %>%
+  left_join(
+    label_positions,
+    by = "name"
+  ) %>%
+  mutate(
+    label = paste0(name, "\n", format_refugees(refugees))
+  )
+
 # ---------------------------
-# step 5: create map
+# step 6: create map
 # ---------------------------
+
+# both maps in this project use the same color scale,
+# so shades can be compared between them
 
 refugee_map <- ggplot() +
   
@@ -130,51 +146,50 @@ refugee_map <- ggplot() +
   
   # main Levant countries
   geom_sf(
-    data = levant_only,
+    data = levant_map,
     aes(fill = refugees),
-    color = "white",
-    linewidth = 1.1
-  ) +
-  
-  # outer border layer for crisp country boundaries
-  geom_sf(
-    data = levant_only,
-    fill = NA,
     color = "grey35",
     linewidth = 0.4
   ) +
   
-  # adding labels
+  # labels
   geom_text(
-    data = label_positions,
+    data = map_labels,
     aes(
       x = lon,
       y = lat,
       label = label
     ),
-    size = 3,
+    size = 3.4,
     fontface = "bold",
     lineheight = 0.9
   ) +
   
+  facet_wrap(~count_type) +
+  
   scale_fill_gradient(
+    name = "Refugees (log scale)",
     low = "#e8f1fa",
     high = "#5c80bc",
-    trans = "log10"
+    transform = "log10",
+    limits = c(5000, 6500000),
+    breaks = c(10000, 100000, 1000000),
+    labels = c("10K", "100K", "1M"),
+    na.value = "grey80"
   ) +
   
-  guides(fill = "none") +
-  
   coord_sf(
-    xlim = c(33.5, 43),
+    xlim = c(32.5, 43),
     ylim = c(29, 38),
     expand = FALSE
   ) +
   
   labs(
     title = "Refugee-Producing Countries in the Levant, 2025",
-    subtitle = "UNHCR refugee populations by country of origin",
-    caption = "Source: UNHCR Refugee Data Finder (2025)"
+    subtitle = "Refugees by country of origin, as counted by UNHCR alone and with UNRWA",
+    x = NULL,
+    y = NULL,
+    caption = "Source: UNHCR Refugee Data Finder and UNRWA, end of 2025"
   ) +
   
   theme_minimal() +
@@ -188,7 +203,8 @@ refugee_map <- ggplot() +
     
     plot.subtitle = element_text(
       size = 11,
-      hjust = 0.5
+      hjust = 0.5,
+      margin = margin(b = 12)
     ),
     
     plot.caption = element_text(
@@ -196,13 +212,20 @@ refugee_map <- ggplot() +
       color = "gray40"
     ),
     
+    strip.text = element_text(
+      size = 13,
+      face = "bold"
+    ),
+    
     axis.text = element_blank(),
-    axis.title = element_blank(),
     axis.ticks = element_blank(),
     
     panel.grid = element_blank(),
     
-    panel.background = element_rect(
+    legend.position = "bottom",
+    legend.key.width = unit(2, "cm"),
+    
+    plot.background = element_rect(
       fill = "white",
       color = NA
     )
@@ -212,12 +235,14 @@ refugee_map <- ggplot() +
 
 refugee_map
 
-# save map!
+# ---------------------------
+# step 7: save map
+# ---------------------------
 
 ggsave(
   "refugee_producing_countries_levant_2025.png",
   refugee_map,
-  width = 8,
-  height = 6,
+  width = 11,
+  height = 7,
   dpi = 300
 )
