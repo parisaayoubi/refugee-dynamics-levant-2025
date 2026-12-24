@@ -47,7 +47,7 @@ This map visualizes refugee populations by country of origin.
 Key findings:
 
 - According to UNHCR data alone, Syria accounts for approximately 4.9 million refugees, or 99% of the total from these four countries, reflecting the scale and duration of displacement associated with the Syrian civil war.
-- When refugees registered by UNRWA are included, Palestine becomes the largest source of refugees, with approximately 6 million people, or 55% of the total.
+- When refugees registered by UNRWA are included, Palestine becomes the largest source of refugees, with approximately 6 million people, or 55% of the total. This includes approximately 2.5 million refugees living in the West Bank and Gaza. Without them, the figure is approximately 3.5 million, compared with 4.9 million from Syria.
 
 ---
 
@@ -80,6 +80,7 @@ This omission is critical; Palestinians have been displaced since 1948, and thei
 
 - UNHCR and UNRWA use different mandates and registration systems, and their figures are not perfectly comparable.
 - UNRWA’s figures include the descendants of Palestinians displaced in 1948. Many of those living in Jordan hold Jordanian citizenship.
+- Refugees living in the West Bank and Gaza appear in both maps, as refugees from Palestine and as refugees hosted there. UNRWA registers them because they or their families lost their homes in 1948, whereas UNHCR generally counts people as refugees only when they are outside their country of origin.
 - UNRWA’s count is based on registration, and not everyone registered in a country still lives there.
 - Both agencies count people who are registered or officially estimated. The number of displaced people living in each country may be higher.
 - The maps show total counts and do not account for differences in population size. Lebanon’s share of responsibility, for example, is much greater relative to its population than these figures suggest.
